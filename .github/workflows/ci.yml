@@ -1,0 +1,28 @@
+name: publication-checks
+
+# The gate is an enforcing mechanism only if something runs it. CI refuses a change
+# that puts identifying content or an unresolvable citation into the published editions.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pytest==8.3.3
+      - name: Publication gate over the published editions
+        run: python3 tools/scan_public.py public
+      - name: Every numeric citation resolves to a bibliography entry
+        run: python3 tools/check_public_citations.py
+      - name: Gate tests
+        run: python3 -m pytest -q tests
