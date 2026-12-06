@@ -38,8 +38,8 @@ def _hits(tmp_path, text):
 
 
 @pytest.mark.parametrize("planted", [
-    "VC-07", "SEC §5", "HRN-11", "W0-16", "CONSIST-01", "RAI §6.1", "VCS",
-    "F-SEC-03", "PRE-FLIGHT-INV-04", "HS §11", "RA-02", "PROTO-INV-07",
+    # Pointers into companion documents that are NOT published here.
+    "RAI §6.1", "RA-02", "CR-04", "CH-03", "WP-02", "CONSIST-01", "F-GOV-02", "IFX-01",
 ])
 def test_planted_unpublished_reference_is_refused(tmp_path, planted):
     labels = {h[0] for h in _hits(tmp_path, planted)}
@@ -47,8 +47,10 @@ def test_planted_unpublished_reference_is_refused(tmp_path, planted):
 
 
 @pytest.mark.parametrize("allowed", [
-    "GPT-4.1", "C-634/21", "PRE-EXT-01", "CWE-79", "the Harness Specification",
-    "PROTO-INV-03", "a 30 sec timeout", "ISO/IEC 42001:2023", "EU-27",
+    "GPT-4.1", "C-634/21", "CWE-79", "the Harness Specification", "a 30 sec timeout",
+    "ISO/IEC 42001:2023", "EU-27", "Microsoft RAI Goal A1",
+    # Published in this repository, so a reader can follow them.
+    "HRN-11", "SEC §5", "VC-07", "W0-16", "VCS", "HS §11", "PROTO-INV-07", "CONSIST-EXT-02",
 ])
 def test_allowed_text_passes(tmp_path, allowed):
     assert _hits(tmp_path, allowed) == [], allowed

@@ -1,16 +1,21 @@
 # Agentic Governance Frameworks
 
-Two frameworks for specifying and governing agentic AI systems, and the publication gate
-that decides what of them may be published.
+**Agentic AI Governance in Practice**, a seven-part series on specifying and governing
+enterprise agentic AI, and the publication gate that decides what of it may be published.
 
-| | Document | It answers |
-|---|---|---|
-| 🏛️ | [CRISP-AG](public/CRISP-AG.md) | *What is this agent allowed to do, and who approves it?* |
-| 📐 | [Specification-Driven Design for Agentic Systems](public/SDD-Method.md) | *How do I write a specification that actually constrains what gets built?* |
+| Part | Document |
+|---|---|
+| 7 · start here | [Agentic Delivery Workflow](public/agentic-delivery-workflow.md) |
+| 1 | [CRISP-AG](public/crisp-ag.md) |
+| 2 | [Agentic PRD Standard](public/agentic-prd-standard.md) |
+| 3 | [Specification-Driven Design for Agentic Systems](public/specification-driven-design.md) |
+| 4 | [Enterprise Agentic AI Harness Specification](public/agentic-harness-specification.md) |
+| 5 | [Agentic Security Specification](public/agentic-security-specification.md) |
+| 6 | [Vendor Control Specification](public/vendor-control-specification.md) |
 
-Start with [public/README.md](public/README.md) for how the two fit together and where to begin.
+Start with [public/README.md](public/README.md) for what each part answers and where to begin.
 
-## The idea both are built on
+## The idea the series is built on
 
 > A mechanism **enforces** when it can refuse — a schema validator, a permission rule, a
 > deterministic check, a failing test. It **guides** when it can only influence — prompt
@@ -36,10 +41,10 @@ python3 -m pytest -q tests                   # includes planted content the gate
 
 ## About this copy
 
-These are the brand-neutral public editions of a larger, private specification set. The
-companion specifications, their vocabulary register and the tooling that operates on them
-are not included. In the gate, the identifying-content patterns are placeholders
-(`Example Firm`, `ExampleSystemA`, …); the real lists are kept privately. The rule classes,
-the unpublished-reference logic and the tests that prove each rule can refuse are unchanged.
+These are the editions published at [drdavidreed.com/papers](https://drdavidreed.com/papers/).
+Companion material outside the series is not included, and the gate refuses references to
+it. In the gate, the identifying-content patterns are placeholders (`Example Firm`,
+`ExampleSystemA`, …); the real lists are kept privately. The rule classes, the
+unpublished-reference logic and the tests that prove each rule can refuse are kept.
 
 *David Reed, PhD*
