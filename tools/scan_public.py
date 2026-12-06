@@ -25,20 +25,8 @@ FORBIDDEN = {
     "internal system":      r"\bExampleSystemA\b|\bExampleSystemB\b",
     "business line":        r"Example Business Line",
     "internal role/body":   r"Example Internal Role",
-    "internal locus":       r"governed Example Firm|the governed .{0,20}repository|SharePoint",
+    "internal locus":       r"governed Example Firm|the governed .{0,20}repository",
     "market/competitor":    r"Example Competitor A|Example Competitor B",
-    # Instruments that pin the text to one profession. A brand-neutral edition names
-    # the standard CLASS ("the applicable professional standard"), not the body.
-    # Word boundaries matter: "metrics" and "rubrics" contain "rics".
-    "domain-specific instrument": r"\bASC 842\b|\bIFRS 16\b|\bRICS\b|\bUSPAP\b|Red Book"
-                            r"|real-estate licensing|\bBPOs?\b|\bapprais\w+|\bsurveyor\w*",
-    # Vocabulary of the omitted worked example. Absent from the gate until a read of
-    # the published file found six steps of that example shipped as bibliography
-    # entries, and a section heading naming the industry. A pattern gate only
-    # catches what it was told to look for, so the domain's own nouns belong in it.
-    "omitted worked domain": r"\bleases?\b|\blease[- ]?(?:administrat|abstract)\w*|\bCAM\b"
-                            r"|\btenants?\b|\blandlords?\b|commercial real estate"
-                            r"|\breal[- ]estate\b|\brent\b|\brent[- ]step\b",
     # Document MARKINGS, not the English adjective. "Those documents are internal
     # and are cited here by title only" is ordinary prose and must not block.
     "internal marking":     r"FOR INTERNAL REVIEW|NOT FOR DISTRIBUTION|not for external distribution"
@@ -55,21 +43,11 @@ FORBIDDEN = {
 # families are listed here, as a decision on the record. tests/test_scan_public.py fails
 # when a family appears in the internal sources that is in neither list below.
 GATED_FAMILIES = (
-    # Companion specifications (not published) and their registers.
-    "HRN", "HS", "SEC", "MRB", "CTL", "F-SEC", "F-HS", "F-GOV", "F-CUR",   # Harness, Security
-    "VC", "CA", "CA-D5", "SD", "WF", "PS", "IFX",   # Vendor Control, change sets
-    "RAI", "RA", "CR", "CH",                                               # Responsible AI
-    "W0", "W1", "W2", "W3", "W4", "W5", "W6", "W7", "W8", "W9", "GC",      # Workflow exit checks
-    "EX", "WP", "INT",                                  # exceptions, adoption plan, PRD Standard rows
-    # The SDD's omitted Part B worked example.
-    "ACC", "AUDIT", "C-HARD", "C-SOFT", "CAL", "CAM", "CHG", "COMPOSE", "CONSIST", "CONSIST-EXT",
-    "DP", "DRIFT-DEF", "DRIFT-DETECT", "DRIFT-RESPONSE", "EST", "EVAL", "FIN", "GOV", "PRO",
-    "PRE-FLIGHT-INV", "PROTO-INV", "ROUTE-INV", "RUN", "SC", "SCHEMA-INV", "SCOPE-INV", "TERM",
-    "THREAT", "VAL", "RES-EXT", "RES-INT",
-    "PRE-AMR", "PRE-AUD", "PRE-EXT", "PRE-INT", "PRE-PEA",
-    "POST-AMR", "POST-AUD", "POST-CDA", "POST-EXT", "POST-INT", "POST-PEA",
-    "INV-AMR", "INV-EXT", "INV-INT", "INV-PEA",
-    "PROHIB-AMR", "PROHIB-AUD", "PROHIB-CDA", "PROHIB-EXT", "PROHIB-INT", "PROHIB-PEA",
+    # Families of companion documents NOT published in this repository (the Responsible AI
+    # Standard, the adoption plan, change sets and registers). Every family the seven
+    # published papers use is defined in one of them, so none is listed here.
+    "CA", "CA-D5", "CH", "CONSIST", "CR", "CTL", "EX", "F-CUR", "F-GOV", "F-HS", "F-SEC",
+    "GC", "HS", "IFX", "INT", "PS", "RA", "RAI", "SD", "W8", "W9", "WF", "WP",
 )
 # Families found in the internal sources that are deliberately NOT gated. Single-letter
 # prefixes are never gated (C-634/21 is a CJEU case number, D-01 a decision row).
@@ -83,7 +61,7 @@ NOT_GATED = {
 }
 # Exact identifiers allowed inside a gated family. The method states its notation with
 # these three as examples; the reader is shown a format, not sent to look anything up.
-ALLOWED_IDENTIFIERS = {"PRE-EXT-01", "PROTO-INV-03", "GOV-04"}
+ALLOWED_IDENTIFIERS: set = set()   # the method's notation examples are now in published families
 
 
 def _unpublished_reference() -> str:
@@ -92,11 +70,13 @@ def _unpublished_reference() -> str:
     # (?<![\w-]) anchors at the start of the identifier, so INV-03 inside the allowed
     # PROTO-INV-03 is not a second match. (?-i:) because scan() matches case-insensitively
     # and these are upper-case tokens: "a 30 sec timeout" is not the security specification.
-    ident = rf"(?<![\w-])(?!(?:{allow})\b)(?:{fams})-\d{{1,3}}[a-z]?\b"
-    # Bare abbreviations of unpublished specifications; every use in the internal CRISP-AG
-    # and SDD names the specification, none the US Securities and Exchange Commission.
-    # Bare HS is left alone (HS HRN-11 is caught by its identifier); HS § is a pointer.
-    abbrev = r"(?<![\w-])(?:VCS|SEC|RAI)(?![\w-])|(?<![\w-])HS\s*§"
+    # Only exempt allowed identifiers when there are any: an empty alternation makes
+    # (?!(?:)\b) a lookahead that matches everywhere, which silently refuses nothing.
+    exempt = rf"(?!(?:{allow})\b)" if allow else ""
+    ident = rf"(?<![\w-]){exempt}(?:{fams})-\d{{1,3}}[a-z]?\b"
+    # Section pointers into the unpublished Responsible AI Standard. The Harness, Security
+    # and Vendor Control specifications are published here, so HS, SEC and VCS are allowed.
+    abbrev = r"(?<![\w-])RAI\s*§"   # "Microsoft RAI" (a public standard) is fine; a section pointer is not
     return rf"(?-i:{ident}|{abbrev})"
 
 

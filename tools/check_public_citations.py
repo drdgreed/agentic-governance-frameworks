@@ -18,7 +18,8 @@ fail = []
 
 def cited_numbers(text):
     nums = set()
-    for c in re.findall(r'\\\[(\d+(?:[,–\-]\s*\d+)*)\\\]', text):
+    # Escaped (\[22\], the derived editions) or plain ([22], the site papers); not a link [x](y).
+    for c in re.findall(r'\\?\[(\d+(?:[,–\-]\s*\d+)*)\\?\](?!\()', text):
         parts = [x.strip() for x in re.split(r'[,–\-]', c)]
         # "confidence must lie in \[0, 1\]" is a mathematical interval, not a
         # citation. No bibliography entry is numbered 0, so a bracket group
@@ -28,15 +29,24 @@ def cited_numbers(text):
         for part in parts:
             if part.isdigit():
                 nums.add(int(part))
-    for a, b in re.findall(r'\\\[(\d+)\s*[–\-]\s*(\d+)\\\]', text):
+    for a, b in re.findall(r'\\?\[(\d+)\s*[–\-]\s*(\d+)\\?\](?!\()', text):
         nums.update(range(int(a), int(b) + 1))
     return nums
 
-def listed_numbers(text):
+def bibliography(text):
+    """The References section, up to the next heading -- appendices after it may hold
+    their own numbered lists, which are not bibliography entries. None if absent."""
     m = re.search(r'(?m)^\*\*References\*\*\s*$|^#{1,3}\s*References\s*$', text)
     if not m:
         return None
     tail = text[m.end():]
+    nxt = re.search(r'(?m)^#{1,6}\s', tail)
+    return tail[:nxt.start()] if nxt else tail
+
+def listed_numbers(text):
+    tail = bibliography(text)
+    if tail is None:
+        return None
     # Two bibliography styles appear across these documents:
     #   "1. Author, ..."      (numbered list)
     #   "\[1\] Author, ..."   (bracketed, as CRISP-AG uses)
@@ -64,10 +74,14 @@ def main():
         # throughout: the numbers all resolved. They resolved to prose.
         CITEY = re.compile(r'arXiv|doi|\bet al|Regulation|\bAct\b|ISO|NIST|IEEE|PCAOB|AICPA'
                            r'|documentation|Documentation|Press|Journal|Report|Blog|Inc\.|LLP'
-                           r'|standards|Standards|\b(19|20)\d\d\b', re.I)
+                           r'|standards|Standards|\b(19|20)\d\d\b'
+                           # the site papers' style: Org. [*Title*](https://...) -- an italic title or a URL
+                           r'|https?://|\*[^*\n]{3,}\*', re.I)
         prose = []
-        tail2 = text[re.search(r'(?m)^\*\*References\*\*\s*$|^#{1,3}\s*References\s*$', text).end():]
-        for em in re.finditer(r'(?m)^(\d{1,2})[.\]]\s+(.+?)(?=\n\n|\Z)', tail2, re.S):
+        tail2 = bibliography(text)
+        # An entry ends at the next entry, not only at a blank line: the site papers list
+        # entries back to back, and entry 1 would otherwise swallow the whole bibliography.
+        for em in re.finditer(r'(?m)^\\?\[?(\d{1,2})\\?[.\]]\s+(.+?)(?=\n\\?\[?\d{1,2}\\?[.\]]\s|\n\n|\Z)', tail2, re.S):
             body = " ".join(em.group(2).split())
             if not CITEY.search(body):
                 prose.append((int(em.group(1)), body[:70]))
